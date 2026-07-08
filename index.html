@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>KHRUSHCHEVS FOG — Cinematic UI Build</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="lang-switcher" id="lang-switcher">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+        <button class="lang-btn" data-lang="pl">PL</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+    </div>
+
+    <div class="game-wrapper" id="canvas-container">
+        <div class="crt-overlay"></div>
+        
+        <div class="start-menu-overlay" id="start-menu">
+            <div class="menu-content">
+                <h1 class="menu-title" id="menu-title">KHRUSHCHEV'S FOG</h1>
+                <div class="menu-subtitle" data-i18n="menu_subtitle">TRAINING GROUND «DRESNYA-01»</div>
+                <div class="menu-decor-line"></div>
+                <p class="menu-lore" data-i18n="menu_lore">
+                    Fog rolled over Block 01 at 03:14 and never lifted. By dawn, Command had gone silent on every channel. Something now walks between the panel towers, wearing the shapes of the people who used to live there.
+                </p>
+                <div class="menu-difficulty">
+                    <div class="menu-difficulty-title" data-i18n="difficulty_title">⚔️ Difficulty Level</div>
+                    <div class="difficulty-options">
+                        <button class="difficulty-btn" data-difficulty="easy" data-i18n="diff_easy">Easy</button>
+                        <button class="difficulty-btn selected" data-difficulty="normal" data-i18n="diff_normal">Normal</button>
+                        <button class="difficulty-btn" data-difficulty="hard" data-i18n="diff_hard">Hard</button>
+                    </div>
+                    <div class="difficulty-desc" id="difficulty-desc">Standard range. No mercy given.</div>
+                </div>
+                <div class="menu-controls-showcase">
+                    <div class="control-key-info"><span class="key">WASD</span> <span class="desc" data-i18n="ctrl_wasd">Movement</span></div>
+                    <div class="control-key-info"><span class="key">SHIFT</span> <span class="desc" data-i18n="ctrl_shift">Sprint (uses stamina)</span></div>
+                    <div class="control-key-info"><span class="key">LMB</span> <span class="desc" data-i18n="ctrl_lmb">Shoot / Barrels</span></div>
+                    <div class="control-key-info"><span class="key">RMB</span> <span class="desc" data-i18n="ctrl_rmb">Melee strike</span></div>
+                    <div class="control-key-info"><span class="key">SPACE</span> <span class="desc" data-i18n="ctrl_space">Reload / Eject shells</span></div>
+                    <div class="control-key-info"><span class="key">Q</span> <span class="desc" data-i18n="ctrl_q">Switch weapon</span></div>
+                    <div class="control-key-info"><span class="key">E</span> <span class="desc" data-i18n="ctrl_e">Medkit (heal)</span></div>
+                    <div class="control-key-info"><span class="key">F</span> <span class="desc" data-i18n="ctrl_f">Open crate</span></div>
+                </div>
+                <button class="menu-start-btn" id="start-game-btn">LET'S GO GAMEPLAY</button>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+        
+        <div class="top-hud">
+            <div class="hud-card hud-wave">
+                <div class="hud-wave-title" id="wave-title">🌊 WAVE #1</div>
+                <div class="hud-wave-count" id="wave-progress" data-i18n="wave_loading">Loading...</div>
+            </div>
+            <div class="hud-card hud-health">
+                <div class="health-label" data-i18n="health_label">UNIFORM CONDITION</div>
+                <div class="health-hearts" id="health-display"></div>
+                <div class="stamina-bar-track"><div class="stamina-bar-fill" id="stamina-bar-fill"></div></div>
+            </div>
+            <div class="hud-card hud-logs">
+                <div class="terminal-log" id="log-output" data-i18n="log_system_ready">SYSTEM READY</div>
+            </div>
+        </div>
+
+        <div class="wave-countdown-overlay" id="countdown-box">
+            <div class="countdown-title" data-i18n="countdown_title">Redeployment in</div>
+            <div class="countdown-timer" id="countdown-number">5</div>
+        </div>
+
+        <div class="screen-overlay" id="death-screen">
+            <h2 data-i18n="death_title">YOU DIED</h2>
+            <p data-i18n="death_text">Rookie mistake — they found you before you could close the bolt.</p>
+            <div style="display:flex; gap:15px;">
+                <button id="retry-btn" data-i18n="retry_btn">RETRY</button>
+                <button id="menu-btn" data-i18n="menu_btn">MAIN MENU</button>
+            </div>
+        </div>
+
+        <div class="screen-overlay" id="victory-screen">
+            <h2 data-i18n="victory_title">ZONE CLEARED</h2>
+            <p data-i18n="victory_text">The entity has fallen. Command may finally answer the radio again.</p>
+            <div style="display:flex; gap:15px;">
+                <button id="retry-btn-2" data-i18n="retry_btn">RETRY</button>
+                <button id="menu-btn-2" data-i18n="menu_btn">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-panel">
+        <div class="panel-section">
+            <div class="section-title" data-i18n="section_howto">⌨️ HOW TO PLAY</div>
+            <div class="controls-hint">
+                <div class="hint-item"><span class="hint-key">WASD</span><span data-i18n="hint_moves">MOVES</span></div>
+                <div class="hint-item"><span class="hint-key">SHIFT</span><span data-i18n="hint_sprint">SPRINT</span></div>
+                <div class="hint-item"><span class="hint-key">LMB</span><span data-i18n="hint_shoot">SHOOT / BARRELS</span></div>
+                <div class="hint-item"><span class="hint-key">RMB</span><span data-i18n="hint_melee">MELEE STRIKE</span></div>
+                <div class="hint-item"><span class="hint-key">SPACE</span><span data-i18n="hint_reload">RELOAD</span></div>
+                <div class="hint-item"><span class="hint-key">Q</span><span data-i18n="hint_switch">SWITCH WEAPON</span></div>
+                <div class="hint-item"><span class="hint-key">E</span><span data-i18n="hint_medkit">MEDKIT</span></div>
+                <div class="hint-item"><span class="hint-key">F</span><span data-i18n="hint_crate">OPEN CRATE</span></div>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title" data-i18n="section_weapon">⚙️ WEAPON IN HAND</div>
+            
+            <div class="revolver-container" id="ui-revolver">
+                <div class="firing-pin-indicator"></div>
+                <div class="cylinder" id="cylinder-mech">
+                    <div class="chamber" data-idx="0"></div>
+                    <div class="chamber" data-idx="1"></div>
+                    <div class="chamber" data-idx="2"></div>
+                    <div class="chamber" data-idx="3"></div>
+                    <div class="chamber" data-idx="4"></div>
+                    <div class="chamber" data-idx="5"></div>
+                </div>
+            </div>
+
+            <div class="shotgun-receiver" id="ui-shotgun" style="display: none;">
+                <div class="shotgun-tubes">
+                    <div class="shotgun-tube shotgun-tube-upper">
+                        <div class="shell-slot" id="shotgun-chamber" onclick="loadShotgunShell('chamber')"></div>
+                    </div>
+                    <div class="shotgun-tube shotgun-tube-lower">
+                        <div class="shell-slot" id="shotgun-tube-0" onclick="loadShotgunShell(0)"></div>
+                        <div class="shell-slot" id="shotgun-tube-1" onclick="loadShotgunShell(1)"></div>
+                        <div class="shell-slot" id="shotgun-tube-2" onclick="loadShotgunShell(2)"></div>
+                    </div>
+                </div>
+                <div class="shotgun-bolt" id="shotgun-bolt"></div>
+                <div class="shotgun-muzzle-flash-ui" id="shotgun-muzzle-flash"></div>
+            </div>
+
+            <div class="melee-only-panel" id="ui-melee-only" style="display: none;">
+                <div class="melee-only-icon">🔪</div>
+                <div class="melee-only-text" data-i18n="melee_only_label">KNIFE ONLY — FIND A WEAPON CRATE</div>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title" data-i18n="section_ammo">📦 AMMO SUPPLY</div>
+            <div class="inventory-grid">
+                <div class="inventory-item active-ammo" id="inv-card-rev">
+                    <div class="inventory-item-icon">🪙</div>
+                    <div class="inventory-item-value" id="inv-ammo-rev">0</div>
+                    <div class="inventory-item-name" data-i18n="inv_762">7.62 MM</div>
+                </div>
+                <div class="inventory-item" id="inv-card-sg">
+                    <div class="inventory-item-icon">🔴</div>
+                    <div class="inventory-item-value" id="inv-ammo-sg">0</div>
+                    <div class="inventory-item-name" data-i18n="inv_12ga">12 GAUGE</div>
+                </div>
+                <div class="inventory-item">
+                    <div class="inventory-item-icon">🩹</div>
+                    <div class="inventory-item-value" id="inv-medkits">0</div>
+                    <div class="inventory-item-name" data-i18n="inv_medkits">MEDKITS</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="vhs-overlay">
+        <div class="vhs-scanlines"></div>
+        <div class="vhs-tint"></div>
+        <div class="vhs-flicker"></div>
+        <div class="vhs-vignette"></div>
+    </div>
+
+<script src="script.js"></script>
+</body>
+</html>
